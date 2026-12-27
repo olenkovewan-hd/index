@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Вечер для двоих — Уютная игра для пар</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display для акцентов -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        evening: {
+                            bg: '#130d16',
+                            card: 'rgba(255, 255, 255, 0.06)',
+                            border: 'rgba(255, 214, 195, 0.16)',
+                            peach: '#ffb085',
+                            rose: '#f472b6',
+                            amber: '#fbbf24',
+                            wine: '#2a162b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Атмосферный фон с плавающими теплыми градиентами */
+        body {
+            background-color: #130d16;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(244, 114, 182, 0.18), transparent 40%),
+                radial-gradient(circle at 85% 15%, rgba(251, 191, 36, 0.15), transparent 42%),
+                radial-gradient(circle at 50% 85%, rgba(255, 176, 133, 0.16), transparent 45%);
+            background-attachment: fixed;
+            color: #fdf2f8;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Стеклянные карточки (Glassmorphism) */
+        .glass {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 224, 210, 0.16);
+            box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.55);
+        }
+
+        .glass-strong {
+            background: rgba(34, 20, 38, 0.65);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 200, 175, 0.22);
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Анимация переворота карточки (3D Flip) */
+        .perspective {
+            perspective: 1200px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            min-height: 290px;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Плавное появление секций */
+        .fade-in {
+            animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 176, 133, 0.25);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 176, 133, 0.45);
+        }
+
+        /* Анимация градиентной кнопки */
+        .btn-warm {
+            background: linear-gradient(135deg, #f472b6 0%, #fb923c 55%, #fbbf24 100%);
+            background-size: 160% 160%;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-position 0.4s ease;
+        }
+        .btn-warm:hover {
+            background-position: right center;
+            box-shadow: 0 10px 25px -6px rgba(244, 114, 182, 0.45);
+            transform: translateY(-1px);
+        }
+        .btn-warm:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* Легкое свечение декоративных сфер */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            z-index: -1;
+            pointer-events: none;
+            animation: floatOrb 16s ease-in-out infinite alternate;
+        }
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(35px, -25px) scale(1.1); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-rose-400/30 selection:text-rose-100">
+
+    <!-- Декоративные световые пятна на фоне -->
+    <div class="orb w-72 h-72 bg-rose-500/20 -top-16 -left-16"></div>
+    <div class="orb w-80 h-80 bg-amber-500/15 top-1/3 -right-20" style="animation-delay: -5s;"></div>
+    <div class="orb w-64 h-64 bg-orange-400/15 bottom-0 left-1/4" style="animation-delay: -9s;"></div>
+
+    <!-- Всплывающее уведомление (Toast) вместо alert() -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl glass-strong text-sm font-medium text-amber-100 border border-amber-300/30 shadow-2xl transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        Сообщение
+    </div>
+
+    <!-- Верхняя навигационная панель -->
+    <header class="w-full max-w-4xl mx-auto px-4 pt-5 pb-3 flex items-center justify-between gap-3 z-20">
+        <button onclick="goHome()" class="flex items-center gap-2.5 group focus:outline-none">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-400 via-orange-300 to-amber-300 flex items-center justify-center shadow-lg shadow-rose-500/25 group-hover:scale-105 transition-transform">
+                <span class="text-xl">🌙</span>
+            </div>
+            <div class="text-left">
+                <div class="font-serif text-lg sm:text-xl leading-tight text-amber-50">Вечер для двоих</div>
+                <div class="text-[11px] text-rose-200/70 tracking-wide">уютная игра для пары</div>
+            </div>
+        </button>
+
+        <div class="flex items-center gap-2">
+            <!-- Кнопка настройки имен -->
+            <button onclick="openNamesModal()" class="glass px-3 py-2 rounded-xl text-xs sm:text-sm text-amber-100 hover:bg-white/10 transition flex items-center gap-1.5" title="Изменить имена">
+                <span>💑</span>
+                <span id="headerNamesBadge" class="hidden sm:inline font-medium">Он & Она</span>
+            </button>
+            <!-- Переключатель звука -->
+            <button onclick="toggleSound()" id="soundBtn" class="glass w-10 h-10 rounded-xl flex items-center justify-center text-amber-100 hover:bg-white/10 transition" title="Звуковые эффекты">
+                <span id="soundIcon">🔊</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Быстрое верхнее меню режимов (показывается, когда мы внутри игры) -->
+    <nav id="subNav" class="hidden w-full max-w-4xl mx-auto px-4 pb-3 z-10">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button onclick="switchMode('home')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-medium glass hover:bg-white/10 transition">← Главная</button>
+            <button onclick="switchMode('who')" data-mode="who" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-medium glass hover:bg-white/10 transition">Кто из нас?</button>
+            <button onclick="switchMode('tod')" data-mode="tod" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-medium glass hover:bg-white/10 transition">Правда или Действие</button>
+            <button onclick="switchMode('quiz')" data-mode="quiz" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-medium glass hover:bg-white/10 transition">Битва вкусов</button>
+            <button onclick="switchMode('wheel')" data-mode="wheel" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-medium glass hover:bg-white/10 transition">Колесо свиданий</button>
+        </div>
+    </nav>
+
+    <!-- Основной контейнер -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-4 flex flex-col justify-center">
+
+        <!-- 1. ГЛАВНЫЙ ЭКРАН -->
+        <section id="view-home" class="fade-in space-y-6">
+            <div class="text-center max-w-xl mx-auto space-y-3 py-2">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass text-xs text-amber-200/90">
+                    <span>✨</span> Зажгите свечи, налейте чай или вино
+                </div>
+                <h1 class="font-serif text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-rose-200 to-orange-200 leading-tight">
+                    Выберите настроение вечера
+                </h1>
+                <p class="text-sm sm:text-base text-rose-100/75 leading-relaxed">
+                    Четыре тёплых режима, чтобы посмеяться, узнать друг друга глубже и придумать идеальный сценарий на сегодня.
+                </p>
+            </div>
+
+            <!-- Сетка режимов -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Карточка: Кто из нас? -->
+                <button onclick="switchMode('who')" class="glass p-6 rounded-3xl text-left hover:bg-white/10 hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 bg-rose-400/15 rounded-full blur-2xl group-hover:scale-150 transition-transform"></div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-400/30 to-orange-300/20 border border-rose-300/30 flex items-center justify-center text-2xl mb-4">👀</div>
+                    <h2 class="text-xl font-semibold text-amber-50 mb-1.5">Кто из нас?</h2>
+                    <p class="text-sm text-rose-100/70 leading-relaxed">Голосуйте друг за друга в милых, смешных и пикантных вопросах. Считаем ваши совпадения!</p>
+                    <div class="mt-4 text-xs font-medium text-amber-300/90 flex items-center gap-1">30+ вопросов • 3 категории <span>→</span></div>
+                </button>
+
+                <!-- Карточка: Правда или Действие -->
+                <button onclick="switchMode('tod')" class="glass p-6 rounded-3xl text-left hover:bg-white/10 hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 bg-amber-400/15 rounded-full blur-2xl group-hover:scale-150 transition-transform"></div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/30 to-rose-400/20 border border-amber-300/30 flex items-center justify-center text-2xl mb-4">🔥</div>
+                    <h2 class="text-xl font-semibold text-amber-50 mb-1.5">Правда или Действие</h2>
+                    <p class="text-sm text-rose-100/70 leading-relaxed">Классика с красивым переворотом карточек: от романтичного лайта до деликатного «с огоньком».</p>
+                    <div class="mt-4 text-xs font-medium text-amber-300/90 flex items-center gap-1">80+ карточек • 3 уровня <span>→</span></div>
+                </button>
+
+                <!-- Карточка: Битва вкусов -->
+                <button onclick="switchMode('quiz')" class="glass p-6 rounded-3xl text-left hover:bg-white/10 hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 bg-orange-400/15 rounded-full blur-2xl group-hover:scale-150 transition-transform"></div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-400/30 to-pink-400/20 border border-orange-300/30 flex items-center justify-center text-2xl mb-4">🎯</div>
+                    <h2 class="text-xl font-semibold text-amber-50 mb-1.5">Битва вкусов</h2>
+                    <p class="text-sm text-rose-100/70 leading-relaxed">Проверим, кто кого лучше знает: один отвечает о себе, второй угадывает. Потом меняемся!</p>
+                    <div class="mt-4 text-xs font-medium text-amber-300/90 flex items-center gap-1">Счёт очков • Смена ролей <span>→</span></div>
+                </button>
+
+                <!-- Карточка: Колесо свиданий -->
+                <button onclick="switchMode('wheel')" class="glass p-6 rounded-3xl text-left hover:bg-white/10 hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 bg-pink-400/15 rounded-full blur-2xl group-hover:scale-150 transition-transform"></div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-400/30 to-amber-300/20 border border-pink-300/30 flex items-center justify-center text-2xl mb-4">🎡</div>
+                    <h2 class="text-xl font-semibold text-amber-50 mb-1.5">Колесо свиданий</h2>
+                    <p class="text-sm text-rose-100/70 leading-relaxed">Не можете решить, чем заняться? Крутите колесо идей и добавляйте свои любимые варианты.</p>
+                    <div class="mt-4 text-xs font-medium text-amber-300/90 flex items-center gap-1">Свои идеи • Анимация <span>→</span></div>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. РЕЖИМ: КТО ИЗ НАС? -->
+        <section id="view-who" class="hidden fade-in space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl text-amber-50">Кто из нас?</h2>
+                    <p class="text-xs sm:text-sm text-rose-100/70">Нажимайте, кто больше подходит — по очереди или одновременно!</p>
+                </div>
+                <div class="glass px-4 py-2 rounded-2xl flex items-center gap-3 self-start">
+                    <span class="text-xs text-rose-200/80">Совпадений:</span>
+                    <span id="whoMatchesCount" class="text-lg font-bold text-amber-300">0</span>
+                </div>
+            </div>
+
+            <!-- Категории -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="setWhoCategory('cozy')" data-who-cat="cozy" class="who-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition btn-warm text-slate-900">☕ Уютные</button>
+                <button onclick="setWhoCategory('funny')" data-who-cat="funny" class="who-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition glass text-rose-100 hover:bg-white/10">😂 Весёлые</button>
+                <button onclick="setWhoCategory('spicy')" data-who-cat="spicy" class="who-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition glass text-rose-100 hover:bg-white/10">🔥 С огоньком</button>
+            </div>
+
+            <!-- Карточка вопроса -->
+            <div class="glass-strong rounded-3xl p-6 sm:p-10 text-center space-y-6 relative overflow-hidden">
+                <div class="text-xs uppercase tracking-widest text-amber-300/80" id="whoCategoryLabel">Уютные</div>
+                <div id="whoQuestionText" class="font-serif text-2xl sm:text-3xl text-amber-50 leading-snug min-h-[84px] flex items-center justify-center">
+                    Кто первым засыпает во время фильма?
+                </div>
+
+                <!-- Блок голосования -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <!-- Игрок 1 -->
+                    <div class="glass rounded-2xl p-4 space-y-3">
+                        <div class="text-xs text-rose-200/70">Голос <span class="p1-name font-semibold text-amber-200">Он</span></div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="voteWho(1, 1)" id="who-p1-v1" class="who-vote-btn p1-name py-2.5 px-3 rounded-xl text-sm font-medium glass hover:bg-white/15 transition">Он</button>
+                            <button onclick="voteWho(1, 2)" id="who-p1-v2" class="who-vote-btn p2-name py-2.5 px-3 rounded-xl text-sm font-medium glass hover:bg-white/15 transition">Она</button>
+                        </div>
+                    </div>
+                    <!-- Игрок 2 -->
+                    <div class="glass rounded-2xl p-4 space-y-3">
+                        <div class="text-xs text-rose-200/70">Голос <span class="p2-name font-semibold text-rose-200">Она</span></div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="voteWho(2, 1)" id="who-p2-v1" class="who-vote-btn p1-name py-2.5 px-3 rounded-xl text-sm font-medium glass hover:bg-white/15 transition">Он</button>
+                            <button onclick="voteWho(2, 2)" id="who-p2-v2" class="who-vote-btn p2-name py-2.5 px-3 rounded-xl text-sm font-medium glass hover:bg-white/15 transition">Она</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Статус совпадения -->
+                <div id="whoResultBanner" class="min-h-[28px] text-sm font-medium text-amber-300 transition-all"></div>
+
+                <div class="flex items-center justify-center gap-3 pt-2">
+                    <button onclick="nextWhoQuestion()" class="btn-warm text-slate-950 font-semibold px-7 py-3 rounded-2xl text-sm sm:text-base shadow-lg">
+                        Следующий вопрос →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. РЕЖИМ: ПРАВДА ИЛИ ДЕЙСТВИЕ -->
+        <section id="view-tod" class="hidden fade-in space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl text-amber-50">Правда или Действие</h2>
+                    <p class="text-xs sm:text-sm text-rose-100/70">Сейчас ходит: <span id="todTurnName" class="text-amber-300 font-semibold">Он</span></p>
+                </div>
+                <button onclick="switchTodTurn()" class="glass px-3.5 py-2 rounded-xl text-xs font-medium text-rose-100 hover:bg-white/10 transition self-start">
+                    ↻ Передать ход
+                </button>
+            </div>
+
+            <!-- Уровни -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="setTodLevel('light')" data-tod-lvl="light" class="tod-lvl-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition btn-warm text-slate-900">💕 Лайт (Романтика)</button>
+                <button onclick="setTodLevel('funny')" data-tod-lvl="funny" class="tod-lvl-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition glass text-rose-100 hover:bg-white/10">😊 Смешно и уютно</button>
+                <button onclick="setTodLevel('spicy')" data-tod-lvl="spicy" class="tod-lvl-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition glass text-rose-100 hover:bg-white/10">🌶️ С огоньком (18+)</button>
+            </div>
+
+            <!-- 3D Флип-карточка -->
+            <div class="perspective w-full max-w-xl mx-auto py-2">
+                <div id="todCardInner" class="flip-card-inner">
+                    <!-- Лицевая сторона (рубашка) -->
+                    <div class="flip-card-front glass-strong rounded-3xl p-8 text-center border border-amber-200/20">
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-rose-400/25 to-amber-300/20 flex items-center justify-center text-3xl mb-4 border border-white/10">
+                            💌
+                        </div>
+                        <h3 class="font-serif text-2xl text-amber-50 mb-2">Что выберешь?</h3>
+                        <p class="text-sm text-rose-100/70 mb-6">Выбери «Правда» или «Действие», чтобы открыть карточку для <span id="todFrontName" class="text-amber-200 font-medium">Он</span>.</p>
+                        <div class="flex flex-wrap justify-center gap-3 w-full">
+                            <button onclick="drawTodCard('truth')" class="flex-1 min-w-[130px] px-5 py-3.5 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold text-sm shadow-lg shadow-rose-500/25 hover:scale-[1.02] active:scale-95 transition">
+                                Правда
+                            </button>
+                            <button onclick="drawTodCard('dare')" class="flex-1 min-w-[130px] px-5 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-semibold text-sm shadow-lg shadow-amber-500/25 hover:scale-[1.02] active:scale-95 transition">
+                                Действие
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Обратная сторона (открытая карточка) -->
+                    <div class="flip-card-back glass-strong rounded-3xl p-8 text-center border border-rose-300/30 justify-between">
+                        <div id="todCardBadge" class="px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-rose-500/20 text-rose-200 border border-rose-300/30">
+                            Правда
+                        </div>
+                        <div id="todCardText" class="font-serif text-xl sm:text-2xl text-amber-50 leading-relaxed my-4">
+                            Текст задания появится здесь...
+                        </div>
+                        <div class="flex items-center justify-center gap-3 w-full">
+                            <button onclick="closeTodCard()" class="btn-warm text-slate-950 font-semibold px-6 py-3 rounded-2xl text-sm shadow-lg">
+                                Готово • Следующий ход
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. РЕЖИМ: БИТВА ВКУСОВ -->
+        <section id="view-quiz" class="hidden fade-in space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl text-amber-50">Битва вкусов</h2>
+                    <p class="text-xs sm:text-sm text-rose-100/70">Кто лучше знает привычки и желания половинки?</p>
+                </div>
+                <!-- Счёт -->
+                <div class="glass px-4 py-2 rounded-2xl flex items-center gap-4 text-sm self-start">
+                    <div><span class="p1-name text-amber-200 font-medium">Он</span>: <span id="quizScore1" class="font-bold text-white">0</span></div>
+                    <div class="w-px h-4 bg-white/20"></div>
+                    <div><span class="p2-name text-rose-200 font-medium">Она</span>: <span id="quizScore2" class="font-bold text-white">0</span></div>
+                </div>
+            </div>
+
+            <div class="glass-strong rounded-3xl p-6 sm:p-8 text-center space-y-6">
+                <!-- Индикатор фазы -->
+                <div id="quizPhaseBadge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-xs sm:text-sm text-amber-200 font-medium">
+                    Шаг 1: Выбирает <span id="quizSubjectName">Он</span> (не подглядывай!)
+                </div>
+
+                <div id="quizQuestionText" class="font-serif text-2xl sm:text-3xl text-amber-50 leading-snug">
+                    Что выберет на идеальное утро?
+                </div>
+
+                <!-- Варианты ответов -->
+                <div id="quizOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto">
+                    <!-- Генерируются через JS -->
+                </div>
+
+                <!-- Результат раунда -->
+                <div id="quizResultBox" class="hidden space-y-4 pt-2">
+                    <div id="quizResultText" class="text-base sm:text-lg font-medium"></div>
+                    <button onclick="nextQuizRound()" class="btn-warm text-slate-950 font-semibold px-7 py-3 rounded-2xl text-sm shadow-lg">
+                        Следующий вопрос →
+                    </button>
+                </div>
+
+                <div class="pt-1 flex justify-center">
+                    <button onclick="resetQuiz()" class="text-xs text-rose-200/60 hover:text-rose-100 underline underline-offset-4 transition">
+                        Сбросить счёт
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. РЕЖИМ: КОЛЕСО СВИДАНИЙ -->
+        <section id="view-wheel" class="hidden fade-in space-y-5">
+            <div class="text-center sm:text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl text-amber-50">Колесо свиданий</h2>
+                    <p class="text-xs sm:text-sm text-rose-100/70">Доверьтесь случаю, чтобы выбрать идею на этот вечер.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Колесо -->
+                <div class="lg:col-span-7 glass-strong rounded-3xl p-5 sm:p-7 flex flex-col items-center justify-center relative">
+                    <!-- Указатель сверху -->
+                    <div class="relative flex flex-col items-center w-full max-w-[360px]">
+                        <div class="z-10 -mb-3 text-3xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]">🔻</div>
+                        <canvas id="wheelCanvas" class="w-full h-auto aspect-square rounded-full shadow-2xl border-4 border-amber-200/20"></canvas>
+                    </div>
+
+                    <button id="spinBtn" onclick="spinWheel()" class="mt-6 btn-warm text-slate-950 font-bold px-8 py-3.5 rounded-2xl text-base shadow-xl tracking-wide">
+                        ✨ Крутить колесо
+                    </button>
+
+                    <!-- Выпавший результат -->
+                    <div id="wheelResult" class="mt-4 min-h-[28px] text-center font-serif text-lg sm:text-xl text-amber-200"></div>
+                </div>
+
+                <!-- Список и добавление своих идей -->
+                <div class="lg:col-span-5 glass rounded-3xl p-5 space-y-4">
+                    <h3 class="text-base font-semibold text-amber-50 flex items-center justify-between">
+                        <span>Идеи в колесе</span>
+                        <span id="wheelCountBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200">10</span>
+                    </h3>
+
+                    <form onsubmit="addWheelIdea(event)" class="flex gap-2">
+                        <input id="newIdeaInput" type="text" placeholder="Своя идея на вечер..." maxlength="36"
+                               class="flex-1 bg-black/25 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-rose-200/40 focus:outline-none focus:border-amber-300/60">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-400/90 hover:bg-amber-300 text-slate-950 font-bold text-sm transition">+</button>
+                    </form>
+
+                    <ul id="wheelIdeasList" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-1">
+                        <!-- Список генерируется JS -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Модальное окно настройки имен -->
+    <div id="namesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+        <div class="glass-strong w-full max-w-sm rounded-3xl p-6 space-y-5 border border-amber-200/25 fade-in">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif text-2xl text-amber-50">Ваши имена</h3>
+                <button onclick="closeNamesModal()" class="w-8 h-8 rounded-full glass flex items-center justify-center text-rose-100 hover:bg-white/15">✕</button>
+            </div>
+            <p class="text-xs text-rose-100/70">Они автоматически подставятся во все вопросы, карточки и счёт.</p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-amber-200/80 mb-1">Игрок 1</label>
+                    <input id="inputP1" type="text" maxlength="16" placeholder="Он" class="w-full bg-black/30 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-300/70">
+                </div>
+                <div>
+                    <label class="block text-xs text-rose-200/80 mb-1">Игрок 2</label>
+                    <input id="inputP2" type="text" maxlength="16" placeholder="Она" class="w-full bg-black/30 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-rose-300/70">
+                </div>
+            </div>
+            <button onclick="saveNames()" class="w-full btn-warm text-slate-950 font-semibold py-3 rounded-2xl text-sm shadow-lg">
+                Сохранить имена
+            </button>
+        </div>
+    </div>
+
+    <footer class="w-full text-center py-4 text-[11px] text-rose-200/40">
+        Сделано с теплом для уютных вечеров вдвоём ✨
+    </footer>
+
+    <script>
+        /* =========================================================
+           1. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И ЗВУКОВОЙ ДВИЖОК (Web Audio API)
+           ========================================================= */
+        const state = {
+            p1: 'Он',
+            p2: 'Она',
+            soundEnabled: true,
+            currentMode: 'home',
+
+            // Кто из нас
+            whoCategory: 'cozy',
+            whoIndex: 0,
+            whoMatches: 0,
+            whoVotes: { 1: null, 2: null },
+
+            // Правда или действие
+            todLevel: 'light',
+            todTurn: 1, // 1 или 2
+            todDeckIdx: { truth: 0, dare: 0 },
+
+            // Битва вкусов
+            quizIndex: 0,
+            quizSubject: 1, // Кто отвечает о себе
+            quizPhase: 'pick', // 'pick' | 'guess' | 'result'
+            quizPickedIdx: null,
+            quizScores: { 1: 0, 2: 0 },
+
+            // Колесо свиданий
+            wheelIdeas: [
+                'Приготовить пиццу',
+                'Ретро-фильм и плед',
+                'Массаж друг другу',
+                'Настольная игра',
+                'Пикник на полу',
+                'Старые любимые треки',
+                'Вспомнить 1-е свидание',
+                'Приготовить коктейли',
+                'Выключить свет и свечи',
+                'Спланировать отпуск'
+            ],
+            wheelAngle: 0,
+            isSpinning: false
+        };
+
+        // Загрузка сохраненных имен и идей из localStorage
+        try {
+            const savedNames = JSON.parse(localStorage.getItem('evening_names'));
+            if (savedNames && savedNames.p1 && savedNames.p2) {
+                state.p1 = savedNames.p1;
+                state.p2 = savedNames.p2;
+            }
+            const savedIdeas = JSON.parse(localStorage.getItem('evening_wheel'));
+            if (Array.isArray(savedIdeas) && savedIdeas.length >= 2) {
+                state.wheelIdeas = savedIdeas;
+            }
+        } catch (e) {}
+
+        // Простой синтезатор мягких звуков (Web Audio API)
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!state.soundEnabled) return null;
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, duration = 0.08, type = 'sine', volume = 0.06, slideTo = null) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            try {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                if (slideTo) {
+                    osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
+                }
+                gain.gain.setValueAtTime(volume, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function sfxClick() { playTone(520, 0.06, 'sine', 0.05, 680); }
+        function sfxFlip() { playTone(320, 0.14, 'triangle', 0.06, 560); }
+        function sfxMatch() {
+            playTone(523, 0.12, 'sine', 0.06);
+            setTimeout(() => playTone(659, 0.12, 'sine', 0.06), 90);
+            setTimeout(() => playTone(784, 0.22, 'sine', 0.07), 180);
+        }
+        function sfxTick() { playTone(880, 0.03, 'triangle', 0.03, 440); }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+            showToast(state.soundEnabled ? 'Звук включён' : 'Звук выключен');
+            if (state.soundEnabled) sfxClick();
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-4');
+            }, 2200);
+        }
+
+        /* =========================================================
+           2. БАЗЫ ВОПРОСОВ И КАРТОЧЕК
+           ========================================================= */
+        const whoDB = {
+            cozy: [
+                'Кто первым засыпает во время фильма?',
+                'Кто чаще говорит «ещё 5 минуточек» по утрам?',
+                'Кто лучше готовит завтраки?',
+                'Кто дольше собирается перед выходом?',
+                'Кто чаще мёрзнет дома и кутается в плед?',
+                'Кто первым мирится после небольшой ссоры?',
+                'Кто чаще забывает, куда положил ключи или телефон?',
+                'Кто больше любит спонтанные обнимашки?',
+                'Кто чаще выбирает фильм на вечер?',
+                'Кто делает самые вкусные напитки (чай, кофе, какао)?'
+            ],
+            funny: [
+                'Кто первым паникует, если пропал Wi-Fi?',
+                'Кто громче поёт в душе или машине?',
+                'Кто дольше листает ленту перед сном?',
+                'Кто чаще заказывает еду со словами «я только чуть-чуть»?',
+                'Кто смешнее танцует, когда никто не видит?',
+                'Кто чаще теряется в двух соснах без навигатора?',
+                'Кто больше тратит на всякие «очень нужные» мелочи?',
+                'Кто чаще начинает историю с конца и забывает суть?',
+                'Кто быстрее съест вкусняшку, отложенную «на потом»?',
+                'Кто первым рассмеётся в самый серьёзный момент?'
+            ],
+            spicy: [
+                'Кто чаще делает первый шаг к сближению вечером?',
+                'Кто более ревнивый (даже если скрывает)?',
+                'Кто лучше делает массаж?',
+                'Кто чаще флиртует посреди обычного дня?',
+                'Кто более романтичный в постели?',
+                'Кто чаще придумывает смелые идеи для свиданий?',
+                'У кого взгляд красноречивее любых слов?',
+                'Кто любит более долгие и нежные поцелуи?',
+                'Кто чаще оставляет приятные «намёки» в сообщениях?',
+                'Кто смелее в экспериментах и новых ощущениях?'
+            ]
+        };
+
+        const todDB = {
+            light: {
+                truth: [
+                    'Какой наш совместный момент ты вспоминаешь чаще всего с улыбкой?',
+                    'Что я делаю такого, от чего ты сразу успокаиваешься?',
+                    'О каком совместном путешествии ты тайно мечтаешь?',
+                    'Когда ты впервые понял(а), что мы — идеальная пара?',
+                    'Какая моя привычка кажется тебе самой милой?',
+                    'Какую песню ты связываешь именно с нами?',
+                    'Что тебе больше всего нравится в наших вечерах вдвоём?',
+                    'Какой комплимент от меня запомнился тебе больше всего?',
+                    'Опиши наш идеальный выходной в трёх словах.',
+                    'Что я могу делать чаще, чтобы ты чувствовал(а) себя любимым(ой)?',
+                    'Какая наша фотография — твоя самая любимая и почему?',
+                    'За что ты благодарен(на) мне прямо сегодня?',
+                    'Какое маленькое чудо ты хочешь, чтобы мы устроили на этой неделе?',
+                    'Чего ты ждёшь от нашего следующего года вместе?'
+                ],
+                dare: [
+                    'Сделай партнёру 1-минутный массаж плеч и шеи.',
+                    'Смотри в глаза партнёру молча 30 секунд и улыбнись.',
+                    'Скажи 3 искренних комплимента, глядя в глаза.',
+                    'Крепко обними партнёра и не отпускай ровно 20 секунд.',
+                    'Поцелуй партнёра в лоб, нос и щёку.',
+                    'Нарисуй пальцем на руке партнёра слово — пусть угадает.',
+                    'Принеси партнёру стакан воды или чая с красивой подачей.',
+                    'Включи наш любимый трек и пригласи на медленный танец на 1 минуту.',
+                    'Расскажи короткую смешную историю про наш первый месяц.',
+                    'Сделай милое совместное селфи прямо сейчас.',
+                    'Возьми партнёра за руку и поцелуй каждый палец.',
+                    'Устрой 30 секунд абсолютного молчания и просто послушайте друг друга.',
+                    'Прошепчи на ухо партнёру, за что ты его(её) ценишь.',
+                    'Сыграйте в «камень-ножницы-бумага» — проигравший делает обнимашки.'
+                ]
+            },
+            funny: {
+                truth: [
+                    'Какая самая нелепая мысль приходила тебе в голову обо мне в самом начале?',
+                    'Какой мой смешной «косяк» ты помнишь до сих пор?',
+                    'Что ты делал(а) втайне, когда был(а) уверен(а), что я не вижу?',
+                    'Какой супергеройской силой ты бы наделил(а) меня?',
+                    'Какой фильм нам точно пора пересмотреть, хотя он глупый?',
+                    'Если бы мы попали в комедию, какие роли нам бы достались?',
+                    'Какая твоя самая странная пищевая привычка?',
+                    'О какой ненужной покупке ты жалеешь больше всего?',
+                    'Какое животное идеально описывает меня по утрам?',
+                    'Что самое смешное происходило с нами на прогулке?',
+                    'Какой смайлик лучше всего описывает твоё настроение сегодня?',
+                    'Кого из нас быстрее бы раскрыли, если бы мы стали шпионами?',
+                    'Какая песня из 2000-х до сих пор вызывает у тебя восторг?',
+                    'Что бы ты взял(а) с собой на необитаемый остров кроме меня?'
+                ],
+                dare: [
+                    'Изобрази без слов, как партнёр ведёт себя утром.',
+                    'Спой припев любой поп-песни в стиле оперного певца.',
+                    'Попробуй угадать 3 предмета с закрытыми глазами.',
+                    'Сделай комплимент партнёру с максимально серьёзным лицом диктора новостей.',
+                    'Пройдись по комнате как по подиуму и сделай пафосную позу.',
+                    'Придумай смешное прозвище для партнёра на этот вечер.',
+                    'Расскажи анекдот или смешную историю, не засмеявшись.',
+                    'Покажи свой самый странный танец в течение 15 секунд.',
+                    'Сделай вид, что ты шеф-повар, и презентуй воображаемое блюдо.',
+                    'Поговори 1 минуту шёпотом, как в детективном фильме.',
+                    'Напиши на спине партнёра пальцем его(её) имя наоборот.',
+                    'Попробуй не моргать, пока партнёр смешит тебя 20 секунд.',
+                    'Изобрази реакцию на выигрыш миллиона в лотерею.',
+                    'Сделай 5 приседаний, признаваясь в любви на каждом.'
+                ]
+            },
+            spicy: {
+                truth: [
+                    'Какое моё прикосновение действует на тебя сильнее всего?',
+                    'Какой самый романтичный или смелый наш вечер ты бы повторил(а)?',
+                    'Что в моём образе (одежде, голосе, запахе) тебя особенно заводит?',
+                    'О какой маленькой фантазии ты давно думаешь, но стесняешься сказать?',
+                    'Где самое необычное место, где тебе хотелось бы меня поцеловать?',
+                    'Что мне нужно сделать, чтобы сразу переключить тебя в игривое настроение?',
+                    'Тебе больше нравится брать инициативу или отдавать её мне?',
+                    'Какой твой любимый сценарий завершения идеального вечера?',
+                    'Что в моём голосе или смехе притягивает тебя больше всего?',
+                    'Есть ли комплимент, от которого у тебя буквально бегут мурашки?',
+                    'Какой жест во время свидания моментально сносит тебе крышу?',
+                    'Если бы сегодня можно было нарушить одно правило, что бы мы сделали?',
+                    'Что тебе нравится больше: долгие медленные ласки или спонтанная страсть?',
+                    'О чём ты думаешь, когда мы остаёмся наедине в полной темноте?'
+                ],
+                dare: [
+                    'Нежно поцелуй партнёра в шею и прошепчи желание на ухо.',
+                    'Погладь спину партнёра под одеждой в течение 1 минуты.',
+                    'Проведи кончиками пальцев от запястья до плеча партнёра очень медленно.',
+                    'Сделай партнёру долгий, неспешный французский поцелуй.',
+                    'Закрой партнёру глаза на 30 секунд и подари 3 разных нежных поцелуя.',
+                    'Сними одну лишнюю вещь (аксессуар, носки, кофту — на выбор).',
+                    'Придвинься вплотную и 20 секунд общайтесь только шёпотом.',
+                    'Сделай лёгкий массаж ладоней и предплечий партнёра.',
+                    'Устрой 1 минуту без телефонов: только объятия и тепло друг к другу.',
+                    'Поцелуй партнёра в самое чувствительное место, которое ты знаешь.',
+                    'Выбери песню для следующего «жаркого» момента и включи её на фон.',
+                    'Посади партнёра к себе ближе и обними за талию на 1 минуту.',
+                    'Нежно проведи губами по щеке до уголка губ, но не торопись с поцелуем.',
+                    'Скажи, что именно ты хочешь сделать со мной после окончания игры.'
+                ]
+            }
+        };
+
+        const quizDB = [
+            { q: 'Какое идеальное начало выходного утра?', opts: ['Долго спать в обнимку', 'Ранний кофе и прогулка', 'Вкусный завтрак в постель', 'Сразу включить любимый сериал'] },
+            { q: 'Какой вечерний перекус к фильму?', opts: ['Пицца или роллы', 'Сырная тарелка и фрукты', 'Попкорн и кола', 'Сладкое и горячий чай'] },
+            { q: 'Какое путешествие ближе по душе?', opts: ['Море и полный релакс', 'Горы и уютный домик', 'Новый шумный мегаполис', 'Спонтанная поездка на авто'] },
+            { q: 'Какая атмосфера дома лучше всего?', opts: ['Полумрак и свечи', 'Мягкий тёплый плед и тишина', 'Фоновая музыка и болтовня', 'Шумная настолка вдвоём'] },
+            { q: 'Какой фильм включим сегодня?', opts: ['Тёплая комедия', 'Захватывающий триллер', 'Красивая романтика', 'Фантастика / приключения'] },
+            { q: 'Лучший способ снять стресс после дня?', opts: ['Крепкие обнимашки', 'Горячий душ / ванна', 'Массаж спины', 'Выговориться за ужином'] },
+            { q: 'Какой подарок порадует больше?', opts: ['Эмоции и билеты куда-то', 'Практичная нужная вещь', 'Милый сюрприз без повода', 'Ужин, приготовленный вместе'] },
+            { q: 'Какое время года самое уютное?', opts: ['Цветущая весна', 'Жаркое лето', 'Золотая осень с пледом', 'Снежная зима и огоньки'] }
+        ];
+
+        /* =========================================================
+           3. НАВИГАЦИЯ И ИМЕНА
+           ========================================================= */
+        function updateNameLabels() {
+            document.querySelectorAll('.p1-name').forEach(el => el.textContent = state.p1);
+            document.querySelectorAll('.p2-name').forEach(el => el.textContent = state.p2);
+            document.getElementById('headerNamesBadge').textContent = `${state.p1} & ${state.p2}`;
+            const curTurnName = state.todTurn === 1 ? state.p1 : state.p2;
+            document.getElementById('todTurnName').textContent = curTurnName;
+            document.getElementById('todFrontName').textContent = curTurnName;
+            if (state.currentMode === 'quiz') renderQuiz();
+        }
+
+        function openNamesModal() {
+            sfxClick();
+            document.getElementById('inputP1').value = state.p1;
+            document.getElementById('inputP2').value = state.p2;
+            const modal = document.getElementById('namesModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeNamesModal() {
+            sfxClick();
+            const modal = document.getElementById('namesModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveNames() {
+            const p1 = document.getElementById('inputP1').value.trim() || 'Он';
+            const p2 = document.getElementById('inputP2').value.trim() || 'Она';
+            state.p1 = p1;
+            state.p2 = p2;
+            try { localStorage.setItem('evening_names', JSON.stringify({ p1, p2 })); } catch (e) {}
+            updateNameLabels();
+            closeNamesModal();
+            showToast(`Имена сохранены: ${p1} и ${p2}`);
+            sfxMatch();
+        }
+
+        function goHome() {
+            switchMode('home');
+        }
+
+        function switchMode(mode) {
+            sfxClick();
+            state.currentMode = mode;
+
+            // Скрываем все секции
+            ['home', 'who', 'tod', 'quiz', 'wheel'].forEach(m => {
+                const el = document.getElementById(`view-${m}`);
+                if (el) el.classList.add('hidden');
+            });
+
+            // Показываем нужную
+            const activeView = document.getElementById(`view-${mode}`);
+            if (activeView) {
+                activeView.classList.remove('hidden');
+                activeView.classList.remove('fade-in');
+                void activeView.offsetWidth; // перезапуск анимации
+                activeView.classList.add('fade-in');
+            }
+
+            // Верхнее суб-меню
+            const subNav = document.getElementById('subNav');
+            if (mode === 'home') {
+                subNav.classList.add('hidden');
+            } else {
+                subNav.classList.remove('hidden');
+                document.querySelectorAll('.nav-pill').forEach(btn => {
+                    if (btn.dataset.mode === mode) {
+                        btn.classList.add('btn-warm', 'text-slate-950');
+                        btn.classList.remove('glass');
+                    } else {
+                        btn.classList.remove('btn-warm', 'text-slate-950');
+                        btn.classList.add('glass');
+                    }
+                });
+            }
+
+            // Инициализация специфичных экранов
+            if (mode === 'who') renderWho();
+            if (mode === 'quiz') renderQuiz();
+            if (mode === 'wheel') {
+                renderWheelList();
+                resizeAndDrawWheel();
+            }
+        }
+
+        /* =========================================================
+           4. ЛОГИКА «КТО ИЗ НАС?»
+           ========================================================= */
+        function setWhoCategory(cat) {
+            sfxClick();
+            state.whoCategory = cat;
+            state.whoIndex = 0;
+            state.whoVotes = { 1: null, 2: null };
+
+            document.querySelectorAll('.who-cat-btn').forEach(btn => {
+                if (btn.dataset.whoCat === cat) {
+                    btn.className = 'who-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition btn-warm text-slate-900';
+                } else {
+                    btn.className = 'who-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition glass text-rose-100 hover:bg-white/10';
+                }
+            });
+
+            const labels = { cozy: '☕ Уютные', funny: '😂 Весёлые', spicy: '🔥 С огоньком' };
+            document.getElementById('whoCategoryLabel').textContent = labels[cat];
+            renderWho();
+        }
+
+        function renderWho() {
+            const list = whoDB[state.whoCategory];
+            document.getElementById('whoQuestionText').textContent = list[state.whoIndex % list.length];
+            document.getElementById('whoResultBanner').textContent = '';
+
+            // Сброс подсветки кнопок
+            [1, 2].forEach(p => {
+                [1, 2].forEach(v => {
+                    const btn = document.getElementById(`who-p${p}-v${v}`);
+                    btn.className = 'who-vote-btn py-2.5 px-3 rounded-xl text-sm font-medium glass hover:bg-white/15 transition';
+                    btn.textContent = v === 1 ? state.p1 : state.p2;
+                });
+            });
+        }
+
+        function voteWho(player, choice) {
+            sfxClick();
+            state.whoVotes[player] = choice;
+
+            // Подсветка выбранного
+            [1, 2].forEach(v => {
+                const btn = document.getElementById(`who-p${player}-v${v}`);
+                if (v === choice) {
+                    btn.className = 'who-vote-btn py-2.5 px-3 rounded-xl text-sm font-semibold btn-warm text-slate-950 shadow-md';
+                } else {
+                    btn.className = 'who-vote-btn py-2.5 px-3 rounded-xl text-sm font-medium glass opacity-60 hover:opacity-100 transition';
+                }
+            });
+
+            // Если оба проголосовали
+            if (state.whoVotes[1] !== null && state.whoVotes[2] !== null) {
+                const banner = document.getElementById('whoResultBanner');
+                if (state.whoVotes[1] === state.whoVotes[2]) {
+                    state.whoMatches++;
+                    document.getElementById('whoMatchesCount').textContent = state.whoMatches;
+                    banner.innerHTML = '✨ Полное совпадение! Вы отлично чувствуете друг друга.';
+                    banner.className = 'min-h-[28px] text-sm font-semibold text-amber-300';
+                    sfxMatch();
+                } else {
+                    banner.innerHTML = '😄 Мнения разошлись! Пора обсудить и доказать свою правоту.';
+                    banner.className = 'min-h-[28px] text-sm font-medium text-rose-200';
+                }
+            }
+        }
+
+        function nextWhoQuestion() {
+            sfxFlip();
+            state.whoIndex++;
+            state.whoVotes = { 1: null, 2: null };
+            renderWho();
+        }
+
+        /* =========================================================
+           5. ЛОГИКА «ПРАВДА ИЛИ ДЕЙСТВИЕ»
+           ========================================================= */
+        function setTodLevel(lvl) {
+            sfxClick();
+            state.todLevel = lvl;
+            document.querySelectorAll('.tod-lvl-btn').forEach(btn => {
+                if (btn.dataset.todLvl === lvl) {
+                    btn.className = 'tod-lvl-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition btn-warm text-slate-900';
+                } else {
+                    btn.className = 'tod-lvl-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition glass text-rose-100 hover:bg-white/10';
+                }
+            });
+            // Если карточка открыта — плавно вернем рубашкой
+            document.getElementById('todCardInner').classList.remove('is-flipped');
+        }
+
+        function switchTodTurn() {
+            sfxClick();
+            state.todTurn = state.todTurn === 1 ? 2 : 1;
+            updateNameLabels();
+        }
+
+        function drawTodCard(type) {
+            sfxFlip();
+            const deck = todDB[state.todLevel][type];
+            const idx = state.todDeckIdx[type] % deck.length;
+            state.todDeckIdx[type]++;
+
+            const badge = document.getElementById('todCardBadge');
+            if (type === 'truth') {
+                badge.textContent = 'Правда';
+                badge.className = 'px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-rose-500/20 text-rose-200 border border-rose-300/30';
+            } else {
+                badge.textContent = 'Действие';
+                badge.className = 'px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-amber-500/20 text-amber-200 border border-amber-300/30';
+            }
+
+            document.getElementById('todCardText').textContent = deck[idx];
+            document.getElementById('todCardInner').classList.add('is-flipped');
+        }
+
+        function closeTodCard() {
+            sfxClick();
+            document.getElementById('todCardInner').classList.remove('is-flipped');
+            setTimeout(() => {
+                state.todTurn = state.todTurn === 1 ? 2 : 1;
+                updateNameLabels();
+            }, 250);
+        }
+
+        /* =========================================================
+           6. ЛОГИКА «БИТВА ВКУСОВ»
+           ========================================================= */
+        function renderQuiz() {
+            const item = quizDB[state.quizIndex % quizDB.length];
+            const subjectName = state.quizSubject === 1 ? state.p1 : state.p2;
+            const guesserName = state.quizSubject === 1 ? state.p2 : state.p1;
+
+            document.getElementById('quizScore1').textContent = state.quizScores[1];
+            document.getElementById('quizScore2').textContent = state.quizScores[2];
+            document.getElementById('quizQuestionText').textContent = item.q;
+
+            const badge = document.getElementById('quizPhaseBadge');
+            const resultBox = document.getElementById('quizResultBox');
+            const grid = document.getElementById('quizOptionsGrid');
+
+            if (state.quizPhase === 'pick') {
+                badge.textContent = `Шаг 1: Отвечает ${subjectName} (о себе)`;
+                resultBox.classList.add('hidden');
+                grid.innerHTML = item.opts.map((opt, i) => `
+                    <button onclick="quizSelect(${i})" class="glass p-4 rounded-2xl text-sm sm:text-base text-amber-50 hover:bg-white/15 active:scale-95 transition font-medium">
+                        ${opt}
+                    </button>
+                `).join('');
+            } else if (state.quizPhase === 'guess') {
+                badge.textContent = `Шаг 2: Угадывает ${guesserName}, что выбрал(а) ${subjectName}`;
+                resultBox.classList.add('hidden');
+                grid.innerHTML = item.opts.map((opt, i) => `
+                    <button onclick="quizGuess(${i})" class="glass p-4 rounded-2xl text-sm sm:text-base text-amber-50 hover:bg-rose-400/20 hover:border-rose-300/40 active:scale-95 transition font-medium">
+                        ${opt}
+                    </button>
+                `).join('');
+            }
+        }
+
+        function quizSelect(idx) {
+            sfxClick();
+            state.quizPickedIdx = idx;
+            state.quizPhase = 'guess';
+            renderQuiz();
+        }
+
+        function quizGuess(guessIdx) {
+            const item = quizDB[state.quizIndex % quizDB.length];
+            const guesser = state.quizSubject === 1 ? 2 : 1;
+            const guesserName = guesser === 1 ? state.p1 : state.p2;
+            const correct = guessIdx === state.quizPickedIdx;
+
+            const grid = document.getElementById('quizOptionsGrid');
+            grid.innerHTML = item.opts.map((opt, i) => {
+                let cls = 'glass p-4 rounded-2xl text-sm sm:text-base opacity-40';
+                if (i === state.quizPickedIdx) cls = 'bg-emerald-500/25 border border-emerald-400/50 p-4 rounded-2xl text-sm sm:text-base text-emerald-100 font-semibold';
+                else if (i === guessIdx && !correct) cls = 'bg-rose-500/25 border border-rose-400/50 p-4 rounded-2xl text-sm sm:text-base text-rose-100';
+                return `<div class="${cls}">${opt}</div>`;
+            }).join('');
+
+            const resText = document.getElementById('quizResultText');
+            if (correct) {
+                state.quizScores[guesser]++;
+                document.getElementById(`quizScore${guesser}`).textContent = state.quizScores[guesser];
+                resText.innerHTML = `<span class="text-emerald-300">🎉 В точку! ${guesserName} получает +1 балл!</span>`;
+                sfxMatch();
+            } else {
+                resText.innerHTML = `<span class="text-rose-200">Мимо! Правильный ответ: «${item.opts[state.quizPickedIdx]}».</span>`;
+                sfxFlip();
+            }
+
+            document.getElementById('quizResultBox').classList.remove('hidden');
+            state.quizPhase = 'result';
+        }
+
+        function nextQuizRound() {
+            sfxClick();
+            state.quizIndex++;
+            state.quizSubject = state.quizSubject === 1 ? 2 : 1;
+            state.quizPhase = 'pick';
+            state.quizPickedIdx = null;
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            sfxClick();
+            state.quizScores = { 1: 0, 2: 0 };
+            state.quizIndex = 0;
+            state.quizPhase = 'pick';
+            renderQuiz();
+            showToast('Счёт сброшен');
+        }
+
+        /* =========================================================
+           7. ЛОГИКА «КОЛЕСО СВИДАНИЙ» (Canvas)
+           ========================================================= */
+        const wheelColors = [
+            '#f472b6', '#fb923c', '#fbbf24', '#c084fc',
+            '#fb7185', '#f59e0b', '#e879f9', '#f97316'
+        ];
+
+        function resizeAndDrawWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            const size = Math.max(260, Math.min(rect.width || 340, 380));
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawWheel(ctx, size);
+        }
+
+        function drawWheel(ctx, size) {
+            const items = state.wheelIdeas;
+            const num = items.length;
+            const cx = size / 2;
+            const cy = size / 2;
+            const radius = size / 2 - 6;
+            const arc = (2 * Math.PI) / num;
+
+            ctx.clearRect(0, 0, size, size);
+
+            for (let i = 0; i < num; i++) {
+                const angle = state.wheelAngle + i * arc;
+                ctx.beginPath();
+                ctx.fillStyle = wheelColors[i % wheelColors.length];
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, angle, angle + arc);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(19, 13, 22, 0.35)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Текст сектора
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(angle + arc / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#130d16';
+                ctx.font = `600 ${Math.max(10, Math.min(13, 180 / num))}px Inter, sans-serif`;
+                const text = items[i].length > 18 ? items[i].slice(0, 17) + '…' : items[i];
+                ctx.fillText(text, radius - 14, 4);
+                ctx.restore();
+            }
+
+            // Центральный круг
+            ctx.beginPath();
+            ctx.arc(cx, cy, 24, 0, 2 * Math.PI);
+            ctx.fillStyle = '#1e1222';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#fde68a';
+            ctx.stroke();
+
+            ctx.fillStyle = '#fde68a';
+            ctx.font = '14px serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('❤', cx, cy + 1);
+        }
+
+        function spinWheel() {
+            if (state.isSpinning || state.wheelIdeas.length < 2) return;
+            state.isSpinning = true;
+            document.getElementById('wheelResult').textContent = 'Крутим…';
+            document.getElementById('spinBtn').disabled = true;
+
+            const startAngle = state.wheelAngle;
+            const extraSpins = (5 + Math.random() * 4) * 2 * Math.PI;
+            const duration = 3600;
+            const startTime = performance.now();
+            let lastSector = -1;
+
+            const canvas = document.getElementById('wheelCanvas');
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width / (window.devicePixelRatio || 1);
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // Плавное замедление (easeOutCubic)
+                const ease = 1 - Math.pow(1 - progress, 3);
+                state.wheelAngle = startAngle + extraSpins * ease;
+
+                drawWheel(ctx, size);
+
+                // Определяем текущий сектор под верхним указателем (-PI/2)
+                const num = state.wheelIdeas.length;
+                const arc = (2 * Math.PI) / num;
+                const normalized = (1.5 * Math.PI - (state.wheelAngle % (2 * Math.PI)) + 4 * Math.PI) % (2 * Math.PI);
+                const currentSector = Math.floor(normalized / arc) % num;
+
+                if (currentSector !== lastSector && progress < 0.96) {
+                    lastSector = currentSector;
+                    sfxTick();
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    state.isSpinning = false;
+                    document.getElementById('spinBtn').disabled = false;
+                    const winner = state.wheelIdeas[currentSector];
+                    document.getElementById('wheelResult').innerHTML = `✨ Идея вечера: <span class="text-white underline decoration-amber-300 underline-offset-4">${winner}</span>`;
+                    sfxMatch();
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function renderWheelList() {
+            const list = document.getElementById('wheelIdeasList');
+            document.getElementById('wheelCountBadge').textContent = state.wheelIdeas.length;
+            list.innerHTML = state.wheelIdeas.map((idea, idx) => `
+                <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/5 text-sm text-rose-50">
+                    <span class="truncate">${idea}</span>
+                    <button onclick="removeWheelIdea(${idx})" class="text-rose-200/50 hover:text-rose-300 px-1.5" title="Удалить">✕</button>
+                </li>
+            `).join('');
+        }
+
+        function addWheelIdea(e) {
+            e.preventDefault();
+            const input = document.getElementById('newIdeaInput');
+            const val = input.value.trim();
+            if (!val) return;
+            state.wheelIdeas.push(val);
+            input.value = '';
+            try { localStorage.setItem('evening_wheel', JSON.stringify(state.wheelIdeas)); } catch (e) {}
+            renderWheelList();
+            resizeAndDrawWheel();
+            sfxClick();
+            showToast('Идея добавлена в колесо');
+        }
+
+        function removeWheelIdea(idx) {
+            if (state.wheelIdeas.length <= 2) {
+                showToast('Оставьте хотя бы 2 идеи в колесе');
+                return;
+            }
+            state.wheelIdeas.splice(idx, 1);
+            try { localStorage.setItem('evening_wheel', JSON.stringify(state.wheelIdeas)); } catch (e) {}
+            renderWheelList();
+            resizeAndDrawWheel();
+            sfxClick();
+        }
+
+        window.addEventListener('resize', () => {
+            if (state.currentMode === 'wheel') resizeAndDrawWheel();
+        });
+
+        window.onload = function () {
+            updateNameLabels();
+            renderWheelList();
+        };
+    </script>
+</body>
+</html>
